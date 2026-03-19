@@ -23,7 +23,8 @@ type Logger struct {
 }
 
 func NewLogger(filename string) (*Logger, error) {
-	file, err := os.Create(filename)
+	// Open file in append mode, create if doesn't exist
+	file, err := os.OpenFile(filename, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
 	if err != nil {
 		return nil, err
 	}
@@ -58,8 +59,7 @@ func main() {
 	version := pflag.Bool("version", false, "Print the version of the tool and exit.")
 	outputDir := pflag.String("output-dir", "", "Custom output directory (default: search term name)")
 	headless := pflag.Bool("headless", false, "Run browser in headless mode")
-	timeout := pflag.Int("timeout", 3000, "Page load timeout in seconds")
-	retry := pflag.Int("retry", 0, "Retry failed pages N times")
+	retry := pflag.Int("retry", 1, "Retry failed pages N times")
 	keywords := pflag.StringSlice("keywords", nil, "Only save jobs with titles matching these keywords (comma-separated)")
 	resume := pflag.Int("resume", 1, "Resume from page N")
 	pflag.Parse()
@@ -106,7 +106,7 @@ func main() {
 	}
 	defer logger.Close()
 
-	ctx, cancel := context.WithTimeout(context.Background(), time.Duration(*timeout)*time.Second)
+	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
 	opts := append(chromedp.DefaultExecAllocatorOptions[:],
@@ -227,7 +227,6 @@ func main() {
 				chromedp.Evaluate(`Object.defineProperty(navigator, 'webdriver', {get: () => undefined})`, nil),
 				chromedp.Sleep(2*time.Second),
 			)
-
 			if err != nil {
 				logger.Printf("Error navigating to page %d (attempt %d): %v\n", pageNum, attempt, err)
 				if attempt == maxRetries {
@@ -314,7 +313,6 @@ func main() {
 					return err
 				}),
 			)
-
 			if err != nil {
 				log.Printf("Failed to generate PDF for job %d: %v", jobCounter, err)
 				continue

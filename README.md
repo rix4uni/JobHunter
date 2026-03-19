@@ -15,7 +15,6 @@ JobHunter is an automated web scraping tool that extracts job listings from Nauk
 - **Rate Limiting**: Use `--rate-limit N` to add N seconds delay between pages
 - **Custom Output Directory**: Use `--output-dir DIR` to specify custom output folder
 - **Headless Mode**: Use `--headless` to run browser without visible window
-- **Timeout Control**: Use `--timeout N` to set page load timeout (default: 3000s)
 - **Retry Failed Pages**: Use `--retry N` to retry failed pages N times
 - **Keyword Filtering**: Use `--keywords "word1,word2"` to filter jobs by title
 - **Resume Scraping**: Use `--resume N` to start from page N (useful if interrupted)
@@ -35,8 +34,8 @@ go install github.com/rix4uni/JobHunter@latest
 
 **Pre-built Binaries:**
 ```
-wget https://github.com/rix4uni/JobHunter/releases/download/v0.0.1/JobHunter-linux-amd64-0.0.1.tgz
-tar -xvzf JobHunter-linux-amd64-0.0.1.tgz
+wget https://github.com/rix4uni/JobHunter/releases/download/v0.0.2/JobHunter-linux-amd64-0.0.2.tgz
+tar -xvzf JobHunter-linux-amd64-0.0.2.tgz
 mv JobHunter ~/go/bin/
 ```
 
@@ -56,7 +55,6 @@ Usage of JobHunter:
   --version                       Print version and exit
   --output-dir DIR                Custom output directory (default: search term name)
   --headless                      Run browser in headless mode
-  --timeout N                     Page load timeout in seconds (default: 3000)
   --retry N                       Retry failed pages N times (default: 0)
   --keywords "word1,word2"        Only save jobs with titles matching keywords
   --resume N                      Resume from page N (default: 1)
@@ -100,9 +98,6 @@ JobHunter --output-dir "My Jobs"
 
 # Run in headless mode (no visible browser)
 JobHunter --headless
-
-# Custom timeout (shorter for testing)
-JobHunter --timeout 300
 
 # Retry failed pages
 JobHunter --retry 3
